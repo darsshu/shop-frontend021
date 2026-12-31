@@ -1,464 +1,203 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
-import { Download, MessageCircle, ArrowRight, Check } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { fetchPublicSiteData } from '@/lib/public-api';
-import { FALLBACK_PRODUCT } from '@/lib/fallback-content';
-import { SITE_URL, buildWhatsAppUrl } from '@/lib/utils';
-import dynamic from 'next/dynamic';
-import { IconRenderer } from '@/components/public/IconRenderer';
-import { ProductCarousel } from '@/components/public/ProductCarousel';
-import { LazySection } from '@/components/public/LazySection';
-import { JsonLd } from '@/components/public/JsonLd';
+import {
+  EN_12004_STANDARDS,
+  RELEXBOND_PRODUCTS,
+} from '@/lib/relexbond-catalog';
+import { ProductPackVisual } from '@/components/public/ProductPackVisual';
+import { DisclaimerBar } from '@/components/public/DisclaimerBar';
 import {
   EditorialEyebrow,
-  HeroMediaReveal,
   MaskReveal,
   MotionReveal,
   StaggerContainer,
   StaggerItem,
 } from '@/components/public/MotionPrimitives';
-import type { GalleryItem } from '@/types';
 
-const ProductGallery = dynamic(
-  () => import('@/components/public/ProductGallery').then((m) => m.ProductGallery),
-  {
-    loading: () => (
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="sm:col-span-2 aspect-[16/10] skeleton-shimmer border border-line" />
-        <div className="aspect-[4/3] skeleton-shimmer border border-line" />
-      </div>
-    ),
-  }
-);
+export const metadata: Metadata = {
+  title: 'EN 12004 Tile Adhesive Comparison Guide',
+  description:
+    'Compare SUPER POWER (C1T), HORSE POWER (C2T), BULL POWER (C2TE), and EXTRA POWER (C2TE S1) tile adhesives side by side.',
+  alternates: { canonical: '/product' },
+};
 
-const FaqAccordion = dynamic(
-  () => import('@/components/public/FaqAccordion').then((m) => m.FaqAccordion),
-  {
-    loading: () => <div className="h-40 skeleton-shimmer border border-line" />,
-  }
-);
+const ADHESIVES = RELEXBOND_PRODUCTS.filter((p) => p.category === 'tile-adhesives');
 
-const InquiryForm = dynamic(
-  () => import('@/components/public/InquiryForm').then((m) => m.InquiryForm),
-  {
-    loading: () => <div className="h-80 skeleton-shimmer border border-line" />,
-  }
-);
+const COMPARISON_ROWS = [
+  'EN 12004 Standards',
+  'Colour',
+  'Pot life @ 25°C, minutes',
+  'Open time, minutes',
+  'Adjustability time, minutes',
+  'Trafficable time, Hrs',
+  'Shear adhesion, Mpa',
+  'Tensile adhesion strength, 14 days',
+];
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { product, settings } = await fetchPublicSiteData();
-  const title = product?.seoTitle || `${product?.name || 'Product'} Details`;
-  const description =
-    product?.seoDescription ||
-    product?.shortDescription ||
-    'Detailed product information, specifications, applications, and inquiry.';
-
-  return {
-    title,
-    description,
-    alternates: { canonical: '/product' },
-    openGraph: {
-      title,
-      description,
-      url: `${SITE_URL}/product`,
-      siteName: settings.companyName,
-      images: product?.mainImage?.url ? [{ url: product.mainImage.url }] : undefined,
-    },
-  };
-}
-
-export default async function ProductPage() {
-  const { product: fetchedProduct, settings } = await fetchPublicSiteData();
-  const product = fetchedProduct || FALLBACK_PRODUCT;
-
-  const carouselSlides: GalleryItem[] = [];
-  if (product.mainImage?.url) {
-    carouselSlides.push({
-      url: product.mainImage.url,
-      alt: product.mainImage.alt || product.name,
-      caption: product.tagline || product.name,
-      category: 'product',
-    });
-  }
-  for (const img of product.galleryImages || []) {
-    if (img?.url && !carouselSlides.some((s) => s.url === img.url)) {
-      carouselSlides.push(img);
-    }
-  }
-
-  const whatsappUrl = buildWhatsAppUrl({
-    whatsappNumber: settings.whatsappNumber,
-    productName: product.name,
-    message: 'Hello, I am interested in your product and would like technical details & pricing.',
-  });
-
-  // Group specifications by group name
-  const groupedSpecs = new Map<string, typeof product.specifications>();
-  for (const spec of product.specifications || []) {
-    const grp = spec.group || 'General';
-    if (!groupedSpecs.has(grp)) groupedSpecs.set(grp, []);
-    groupedSpecs.get(grp)!.push(spec);
-  }
-
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-      { '@type': 'ListItem', position: 2, name: product.name, item: `${SITE_URL}/product` },
-    ],
-  };
-
-  const productSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.name,
-    description: product.fullDescription || product.shortDescription,
-    image: product.mainImage?.url ? [product.mainImage.url] : undefined,
-    brand: { '@type': 'Brand', name: settings.companyName },
-  };
+export default async function ProductGuidePage() {
+  const { settings } = await fetchPublicSiteData();
+  const companyName = settings.companyName || settings.logoText || 'the company';
 
   return (
     <>
-      <JsonLd data={breadcrumbSchema} />
-      <JsonLd data={productSchema} />
-
-      {/* Product Hero */}
-      <section className="relative bg-white border-b border-line py-7 sm:py-14 lg:py-20 overflow-hidden">
+      <section className="relative bg-white border-b border-line page-hero-pad overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-grid-subtle mask-radial-fade"
         />
-        <div className="relative container-page space-y-5 sm:space-y-8">
+        <div className="relative container-page space-y-6">
           <nav aria-label="Breadcrumb" className="text-xs uppercase tracking-[0.16em] text-muted">
             <Link href="/" className="hover:text-ink transition-colors">
               Home
             </Link>
             <span className="mx-2 text-silver">/</span>
-            <span className="text-ink">{product.name}</span>
+            <span className="text-ink">EN 12004 Guide</span>
           </nav>
 
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12 lg:items-center">
-            <div className="lg:col-span-6 space-y-6">
-              {product.tagline && (
-                <MotionReveal immediate y={10} delay={0.04}>
-                  <EditorialEyebrow label={product.tagline} />
-                </MotionReveal>
-              )}
-              <MaskReveal immediate delay={0.08}>
-                <h1 className="text-hero font-medium text-ink">{product.name}</h1>
-              </MaskReveal>
-              <MotionReveal immediate y={12} delay={0.18}>
-                <p className="text-lead text-muted">{product.shortDescription}</p>
-              </MotionReveal>
-
-              <MotionReveal immediate y={12} delay={0.26} className="flex flex-col sm:flex-row flex-wrap gap-3 pt-2">
-                {whatsappUrl && (
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-sweep-dark group inline-flex items-center justify-center gap-2 min-h-[52px] px-7 bg-ink text-white text-xs font-medium uppercase tracking-[0.16em]"
-                  >
-                    <MessageCircle
-                      className="h-4 w-4 transition-transform duration-300 group-hover:scale-110"
-                      aria-hidden="true"
-                    />
-                    <span>WhatsApp Inquiry</span>
-                  </a>
-                )}
-
-                <a
-                  href="#product-inquiry"
-                  className="btn-sweep-light group inline-flex items-center justify-center gap-2 min-h-[52px] px-7 border border-ink text-ink text-xs font-medium uppercase tracking-[0.16em]"
-                >
-                  <span>Request Quote</span>
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </a>
-
-                {product.brochureUrl && (
-                  <a
-                    href={product.brochureUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    download
-                    className="btn-sweep-light inline-flex items-center justify-center gap-2 min-h-[52px] px-6 border border-line bg-surface text-ink text-xs font-medium uppercase tracking-[0.16em] hover:border-ink"
-                  >
-                    <Download className="h-4 w-4" aria-hidden="true" />
-                    <span>Brochure PDF</span>
-                  </a>
-                )}
-              </MotionReveal>
-            </div>
-
-            <HeroMediaReveal className="lg:col-span-6">
-              <ProductCarousel
-                images={carouselSlides}
-                productName={product.name}
-                priorityFirst
-                showThumbnails
-                aspectClass="aspect-[16/10] sm:aspect-[4/3]"
-              />
-            </HeroMediaReveal>
+          <div className="max-w-3xl space-y-4">
+            <MotionReveal immediate y={10}>
+              <EditorialEyebrow label="Technical Comparison" />
+            </MotionReveal>
+            <MaskReveal immediate delay={0.08}>
+              <h1 className="text-hero font-semibold text-ink">
+                EN 12004{' '}
+                <span className="italic font-normal text-muted">Adhesive Matrix.</span>
+              </h1>
+            </MaskReveal>
+            <p className="text-lead text-muted">
+              Compare tensile strength, coverage, and application zones across all four tile
+              adhesives to choose the right grade for your site.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* Full Description & Benefits */}
-      <section className="bg-surface border-b border-line py-9 sm:py-20">
-        <LazySection variant="fade-up" className="container-page grid grid-cols-1 gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-7 space-y-5">
-            <h2 className="text-section font-medium text-ink">Product Overview</h2>
-            <div className="space-y-4 text-sm sm:text-base leading-relaxed text-muted whitespace-pre-line max-w-2xl">
-              {product.fullDescription}
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 space-y-5">
-            <h3 className="text-xs font-medium uppercase tracking-[0.2em] text-ink border-b border-line pb-3">
-              Key Benefits
-            </h3>
-            <ul className="space-y-4">
-              {product.benefits?.map((benefit, idx) => (
-                <li key={`${benefit.title}-${idx}`} className="flex items-start gap-3">
-                  <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center bg-ink text-white">
-                    <Check className="h-3 w-3" aria-hidden="true" />
-                  </span>
-                  <div className="space-y-1">
-                    <p className="text-sm font-medium text-ink">{benefit.title}</p>
-                    <p className="text-sm text-muted leading-relaxed">{benefit.description}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </LazySection>
-      </section>
-
-      {/* Features */}
-      {product.features?.length > 0 && (
-        <section className="bg-white border-b border-line py-9 sm:py-20">
-          <div className="container-page space-y-6 sm:space-y-10">
-            <MaskReveal>
-              <h2 className="text-section font-medium text-ink">Features</h2>
-            </MaskReveal>
-            <StaggerContainer
-              className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"
-              stagger={0.07}
-            >
-              {product.features.map((feature, idx) => (
-                <StaggerItem key={`${feature.title}-${idx}`} className="h-full">
-                  <article className="card-architectural box-elevated corner-brackets group h-full p-4 sm:p-7 overflow-hidden space-y-3 sm:space-y-4">
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none select-none absolute -top-2 right-2 font-display text-5xl font-semibold leading-none text-ink/[0.035] transition-colors duration-300 group-hover:text-ink/[0.07]"
-                    >
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <span className="relative inline-flex h-10 w-10 items-center justify-center border border-line bg-surface text-ink transition-all duration-300 group-hover:bg-ink group-hover:text-white group-hover:border-ink">
-                      <IconRenderer name={feature.icon} className="h-5 w-5" />
-                    </span>
-                    <h3 className="relative font-display text-base sm:text-lg font-medium text-ink">
-                      {feature.title}
-                    </h3>
-                    <p className="relative text-xs sm:text-sm leading-relaxed text-muted">
-                      {feature.description}
-                    </p>
-                  </article>
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
-          </div>
-        </section>
-      )}
-
-      {/* Technical Specifications */}
-      {product.specifications?.length > 0 && (
-        <section
-          id="specifications"
-          className="scroll-mt-20 bg-surface border-b border-line py-14 sm:py-20"
-        >
-          <LazySection variant="fade-up" className="container-page space-y-10">
-            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-              <div className="space-y-2">
-                <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
-                  Technical Datasheet
-                </p>
-                <h2 className="text-section font-medium text-ink">Specifications</h2>
-              </div>
-              {product.brochureUrl && (
-                <a
-                  href={product.brochureUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  download
-                  className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 bg-ink text-white text-xs font-medium uppercase tracking-[0.14em]"
-                >
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  Download Brochure
-                </a>
-              )}
-            </div>
-
-            <div className="space-y-8">
-              {Array.from(groupedSpecs.entries()).map(([group, specs]) => (
-                <div
-                  key={group}
-                  className="corner-brackets bg-white border border-line shadow-[0_14px_36px_-24px_rgba(10,10,10,0.2)]"
-                >
-                  <div className="px-5 py-3.5 bg-ink text-white flex items-center justify-between text-xs font-medium uppercase tracking-[0.18em]">
-                    <span>{group}</span>
-                    <span className="text-[10px] text-silver tabular-nums">
-                      {String(specs.length).padStart(2, '0')} ITEMS
-                    </span>
-                  </div>
-                  <dl className="divide-y divide-line">
-                    {specs.map((spec, idx) => (
-                      <div
-                        key={`${spec.label}-${idx}`}
-                        className="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 px-5 py-4 hover:bg-surface/80 transition-colors border-l-2 border-l-transparent hover:border-l-ink"
-                      >
-                        <dt className="sm:col-span-5 text-xs sm:text-sm font-medium uppercase sm:normal-case tracking-[0.08em] sm:tracking-normal text-muted">
-                          {spec.label}
-                        </dt>
-                        <dd className="sm:col-span-7 text-sm font-medium text-ink break-words">
-                          {spec.value}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-              ))}
-            </div>
-          </LazySection>
-        </section>
-      )}
-
-      {/* Applications */}
-      {product.applications?.length > 0 && (
-        <section className="bg-white border-b border-line py-9 sm:py-20">
-          <LazySection className="container-page space-y-6 sm:space-y-10">
-            <h2 className="text-section font-medium text-ink">Applications</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-              {product.applications.map((app, idx) => (
-                <article
-                  key={`${app.title}-${idx}`}
-                  className="card-architectural box-elevated corner-brackets group p-2 flex flex-col"
-                >
-                  {app.image?.url && (
-                    <div className="image-sheen relative aspect-[4/3] w-full overflow-hidden bg-surface">
-                      <Image
-                        src={app.image.url}
-                        alt={app.image.alt || app.title}
-                        fill
-                        loading="lazy"
-                        decoding="async"
-                        sizes="(max-width: 768px) 100vw, 50vw"
-                        className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
-                      />
+      {/* Visual Grade Cards */}
+      <section className="bg-surface border-b border-line py-12 sm:py-16">
+        <div className="container-page">
+          <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {ADHESIVES.map((product) => {
+              const std = EN_12004_STANDARDS.find((s) => s.productSlug === product.slug);
+              return (
+                <StaggerItem key={product.slug} className="h-full">
+                  <Link
+                    href={`/products/${product.slug}`}
+                    className="box-elevated corner-brackets group h-full p-5 flex flex-col justify-between gap-5 bg-white"
+                  >
+                    <div className="flex flex-col items-center gap-4">
                       <span
-                        aria-hidden="true"
-                        className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 bg-black/70 backdrop-blur-md border border-white/15 text-[10px] font-medium uppercase tracking-[0.18em] text-white/95 tabular-nums"
+                        className="self-start px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em]"
+                        style={{
+                          backgroundColor: product.accentColor,
+                          color: product.accentText,
+                        }}
                       >
-                        <span className="h-1 w-1 rounded-full bg-white/80" />
-                        {String(idx + 1).padStart(2, '0')}
+                        {product.grade}
                       </span>
-                      {app.industry && (
-                        <span className="absolute top-3 right-3 z-10 px-2.5 py-1 bg-white/90 backdrop-blur-md border border-line text-[10px] font-medium uppercase tracking-[0.16em] text-ink">
-                          {app.industry}
-                        </span>
-                      )}
+                      <div className="py-2 transition-transform duration-500 group-hover:-translate-y-1.5">
+                        <ProductPackVisual product={product} size="sm" />
+                      </div>
+                      <div className="text-center space-y-1">
+                        <h2 className="font-display text-lg font-semibold text-ink">
+                          {product.name}
+                        </h2>
+                        <p className="text-xs text-muted">{std?.summary}</p>
+                      </div>
                     </div>
-                  )}
-                  <div className="p-5 sm:p-6 space-y-3 flex-1 flex flex-col justify-between">
-                    <div className="space-y-2.5">
-                      <h3 className="font-display text-xl font-medium text-ink">{app.title}</h3>
-                      <p className="text-sm leading-relaxed text-muted">{app.description}</p>
+                    <div className="flex items-center justify-between pt-3 border-t border-line text-xs font-medium uppercase tracking-[0.14em] text-ink">
+                      <span>{std?.tensileForce}</span>
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
                     </div>
-                    {app.benefit && (
-                      <p className="text-xs font-medium text-ink p-3 bg-surface border border-line">
-                        Benefit: <span className="font-normal text-muted">{app.benefit}</span>
-                      </p>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </LazySection>
-        </section>
-      )}
-
-      {/* Gallery */}
-      {product.galleryImages?.length > 0 && (
-        <section className="bg-surface border-b border-line py-9 sm:py-20">
-          <div className="container-page space-y-6 sm:space-y-10">
-            <LazySection variant="fade-up">
-              <h2 className="text-section font-medium text-ink">Product Gallery</h2>
-            </LazySection>
-            <LazySection variant="zoom-in" deferContent skeletonHeightClass="min-h-[300px]">
-              <ProductGallery images={product.galleryImages} />
-            </LazySection>
-          </div>
-        </section>
-      )}
-
-      {/* FAQs */}
-      {product.faqs?.length > 0 && (
-        <section className="bg-white border-b border-line py-9 sm:py-20">
-          <LazySection variant="fade-up" className="container-page grid grid-cols-1 lg:grid-cols-12 gap-10">
-            <div className="lg:col-span-4 space-y-2">
-              <h2 className="text-section font-medium text-ink">Product FAQs</h2>
-              <p className="text-sm text-muted">
-                Common questions regarding ordering, documentation, and support.
-              </p>
-            </div>
-            <div className="lg:col-span-8">
-              <FaqAccordion items={product.faqs} />
-            </div>
-          </LazySection>
-        </section>
-      )}
-
-      {/* Direct Product Inquiry */}
-      <section id="product-inquiry" className="scroll-mt-20 bg-surface py-9 sm:py-20">
-        <LazySection variant="fade-up" className="container-page grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
-          <div className="lg:col-span-5 space-y-5">
-            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
-              Direct Inquiry
-            </p>
-            <h2 className="text-section font-medium text-ink">Inquire about {product.name}</h2>
-            <p className="text-sm leading-relaxed text-muted">
-              Complete the form to log your inquiry directly in our database. After saving, you
-              can continue instantly on WhatsApp with a prefilled message.
-            </p>
-            {whatsappUrl && (
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 border border-ink text-ink text-xs font-medium uppercase tracking-[0.14em] hover:bg-ink hover:text-white transition-colors"
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                Chat Directly on WhatsApp
-              </a>
-            )}
-          </div>
-          <div className="lg:col-span-7 frame-plate pb-2.5 pr-2.5 sm:pb-3 sm:pr-3">
-            <div className="corner-brackets bg-white border border-line p-6 sm:p-8 shadow-[0_22px_50px_-28px_rgba(10,10,10,0.22)]">
-              <InquiryForm
-                productId={product._id}
-                productName={product.name}
-                whatsappNumber={settings.whatsappNumber}
-                source="product"
-              />
-            </div>
-          </div>
-        </LazySection>
+                  </Link>
+                </StaggerItem>
+              );
+            })}
+          </StaggerContainer>
+        </div>
       </section>
+
+      {/* Side-by-Side Technical Comparison Table */}
+      <section className="bg-white border-b border-line py-12 sm:py-20">
+        <div className="container-page space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <h2 className="text-section font-semibold text-ink">
+              Specifications side by side
+            </h2>
+            <Link
+              href="/products"
+              className="btn-sweep-dark inline-flex items-center justify-center gap-2 min-h-[46px] px-6 bg-ink text-white text-xs font-medium uppercase tracking-[0.14em]"
+            >
+              <span>Browse full 9-product catalog</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="corner-brackets border border-line bg-white shadow-[0_18px_46px_-26px_rgba(10,10,10,0.2)] overflow-x-auto">
+            <table className="w-full min-w-[740px] border-collapse text-sm">
+              <thead>
+                <tr className="bg-ink text-white">
+                  <th className="text-left px-5 py-4 text-[11px] uppercase tracking-[0.16em] font-medium">
+                    Property
+                  </th>
+                  {ADHESIVES.map((p) => (
+                    <th key={p.slug} className="text-left px-5 py-4">
+                      <span className="flex items-center gap-2 font-display text-xs uppercase tracking-[0.14em]">
+                        <span
+                          className="h-2.5 w-2.5 shrink-0"
+                          style={{ backgroundColor: p.accentColor }}
+                        />
+                        {p.name}
+                      </span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                <tr className="hover:bg-surface/70 transition-colors">
+                  <td className="px-5 py-3.5 font-medium text-muted">Pack Size</td>
+                  {ADHESIVES.map((p) => (
+                    <td key={p.slug} className="px-5 py-3.5 font-medium text-ink">
+                      {p.packSize}
+                    </td>
+                  ))}
+                </tr>
+                <tr className="hover:bg-surface/70 transition-colors">
+                  <td className="px-5 py-3.5 font-medium text-muted">Coverage (@3mm)</td>
+                  {ADHESIVES.map((p) => (
+                    <td key={p.slug} className="px-5 py-3.5 text-ink text-xs leading-snug">
+                      {p.coverage}
+                    </td>
+                  ))}
+                </tr>
+                {COMPARISON_ROWS.map((rowProp) => (
+                  <tr key={rowProp} className="hover:bg-surface/70 transition-colors">
+                    <td className="px-5 py-3.5 font-medium text-muted">{rowProp}</td>
+                    {ADHESIVES.map((p) => {
+                      const val =
+                        p.specs.find((s) => s.property === rowProp)?.result || '—';
+                      return (
+                        <td
+                          key={p.slug}
+                          className={`px-5 py-3.5 ${
+                            rowProp.includes('Tensile') || rowProp.includes('EN 12004')
+                              ? 'font-semibold text-ink'
+                              : 'text-ink'
+                          }`}
+                        >
+                          {val}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <DisclaimerBar companyName={companyName} />
     </>
   );
 }

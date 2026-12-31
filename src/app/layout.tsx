@@ -24,37 +24,48 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'KOVA | Single-Product Business Website',
-    template: '%s | KOVA',
+    default: 'Tile Adhesive, Epoxy Grout & Waterproofing Chemicals',
+    template: '%s | Tile Adhesives & Construction Chemicals',
   },
   description:
-    'Focused single-product showcase with verified documentation, applications, gallery, and direct WhatsApp & inquiry form support.',
+    'Manufacturer and supplier of high-quality tile adhesives, epoxy grouts, waterproofing chemicals and tile cleaners for modern construction and tiling applications.',
+  keywords: [
+    'tile adhesive',
+    'epoxy grout',
+    'waterproofing chemicals',
+    'SBR waterproofing',
+    'tile grout',
+    'tile cleaner',
+    'C1T',
+    'C2T',
+    'C2TE',
+    'C2TE S1',
+  ],
   alternates: {
     canonical: '/',
   },
   openGraph: {
     type: 'website',
-    locale: 'en_US',
+    locale: 'en_IN',
     url: SITE_URL,
-    siteName: 'KOVA',
-    title: 'KOVA | Single-Product Business Website',
+    title: 'Tile Adhesive, Epoxy Grout & Waterproofing Chemicals',
     description:
-      'Explore our flagship product, applications, technical specifications, and request direct support.',
+      'High-quality tile adhesives, epoxy grouts, waterproofing chemicals and tile cleaners for modern construction and tiling applications.',
     images: [
       {
-        url: '/images/hero-product.jpg',
+        url: '/images/catalog/banner.webp',
         width: 1200,
         height: 675,
-        alt: 'Monochrome studio product presentation',
+        alt: 'Tile Adhesives, Epoxy Grout & Waterproofing Chemicals',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'KOVA | Single-Product Business Website',
+    title: 'Tile Adhesive, Epoxy Grout & Waterproofing Chemicals',
     description:
-      'Explore our flagship product, applications, technical specifications, and request direct support.',
-    images: ['/images/hero-product.jpg'],
+      'High-quality tile adhesives, epoxy grouts and waterproofing chemicals.',
+    images: ['/images/catalog/banner.webp'],
   },
   robots: {
     index: true,

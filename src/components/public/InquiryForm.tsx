@@ -363,7 +363,7 @@ export function InquiryForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="btn-sweep-dark group inline-flex items-center justify-center gap-2 min-h-[52px] px-7 bg-ink text-white text-xs font-medium uppercase tracking-[0.16em] disabled:opacity-60"
+          className="btn-base btn-sweep-dark group bg-ink text-white disabled:opacity-60"
         >
           {isSubmitting ? (
             <>

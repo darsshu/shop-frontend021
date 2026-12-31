@@ -1,178 +1,163 @@
 import type { ProductData, SiteSettingsData } from '@/types';
+import { CATALOG_META, RELEXBOND_PRODUCTS } from './relexbond-catalog';
 
 /**
- * Clean fallback defaults rendered strictly if the backend API is unreachable
- * during static build. Contains zero fabricated specs and zero Admin CMS instructions.
+ * Clean fallback defaults rendered only if the backend API is unreachable.
+ * Personal contact details (phone, email, address, logo) stay blank so
+ * live backend `settings` always remain the single source of truth.
  */
 export const FALLBACK_PRODUCT: ProductData = {
   _id: null,
-  name: 'Series One',
-  slug: 'series-one',
-  tagline: 'Precision Industrial Product',
+  name: 'Tile Adhesives, Epoxy Grout & Waterproofing Chemicals',
+  slug: 'tile-adhesives-range',
+  tagline: CATALOG_META.tagline,
   shortDescription:
-    'Built for dependable everyday performance with direct manufacturer inquiry, clear documentation, and responsive customer support.',
+    'High-quality Tile Adhesives, Epoxy Grouts, and Waterproofing Chemicals for modern construction and tiling applications.',
   fullDescription:
-    'Designed with focus and durability in mind, our flagship product serves architectural and industrial requirements directly.\n\nReach out via our inquiry form or WhatsApp for verified specifications, availability, and project-specific guidance.',
+    'Driven by a commitment to quality, performance, and reliability, our EN 12004 classified adhesives (TYPE-1-C1T through TYPE-4-C2TE S1), resin-based Epoxy Grout, Polymer Tile Grout, Grout Admix, SBR waterproofing liquid, and heavy-duty Tile Cleaner deliver confidence at every stage of construction.',
   mainImage: {
-    url: '/images/hero-product.jpg',
-    alt: 'Studio monochrome photograph of the flagship product',
+    url: CATALOG_META.bannerImage,
+    alt: 'Tile Adhesives, Epoxy Grout & Waterproofing Chemicals',
   },
   galleryImages: [
     {
-      url: '/images/hero-product.jpg',
-      alt: 'Primary studio front profile view',
-      caption: 'Primary Studio View',
+      url: '/images/catalog/application-tile-fixing.webp',
+      alt: 'Tile fixing application on wall and floor',
+      caption: 'Tile Fixing Solutions',
       category: 'product',
     },
     {
-      url: '/images/product-detail.jpg',
-      alt: 'Macro finish and edge detail view',
-      caption: 'Surface & Detail Study',
+      url: '/images/catalog/about.webp',
+      alt: 'Tile adhesive applied with notched trowel',
+      caption: 'Polymer Modified Bond',
       category: 'product',
     },
     {
-      url: '/images/app-architecture.jpg',
-      alt: 'Architectural environment application view',
-      caption: 'Architectural Setting',
+      url: '/images/catalog/application-wet-areas.webp',
+      alt: 'Wet area bathroom and pool tiling',
+      caption: 'Wet Areas',
       category: 'application',
     },
     {
-      url: '/images/app-industrial.jpg',
-      alt: 'Industrial assembly workspace view',
-      caption: 'Assembly & Integration',
+      url: '/images/catalog/application-waterproofing.webp',
+      alt: 'Waterproofing and repair plaster',
+      caption: 'Repair & Waterproofing',
       category: 'application',
     },
     {
-      url: '/images/company-studio.jpg',
-      alt: 'Minimalist design and engineering studio',
-      caption: 'Studio Environment',
-      category: 'company',
+      url: '/images/catalog/application-high-traffic.webp',
+      alt: 'High traffic commercial tiling',
+      caption: 'High Traffic Areas',
+      category: 'application',
     },
   ],
   features: [
     {
-      title: 'Precision Construction',
-      description: 'Focused industrial build engineered for clean fit and consistent finish.',
+      title: 'Consistent product quality',
+      description: 'Driven by a commitment to quality, performance, and reliability.',
+      icon: 'ShieldCheck',
+    },
+    {
+      title: 'Dependable performance',
+      description:
+        'Strong bonding, durable finishes, effective waterproofing, and long-lasting protection.',
       icon: 'Layers',
     },
     {
-      title: 'Consistent Output',
-      description: 'Maintains reliable performance across routine and project-scale requirements.',
-      icon: 'Target',
+      title: 'EN 12004 classified range',
+      description: 'Complete C1T, C2T, C2TE, and C2TE S1 adhesive grades.',
+      icon: 'Award',
     },
     {
-      title: 'Clean Integration',
-      description: 'Adapts smoothly into architectural, workshop, and OEM assembly setups.',
-      icon: 'Maximize2',
-    },
-    {
-      title: 'Direct Support',
-      description: 'Direct communication via inquiry form, phone, and WhatsApp.',
+      title: 'Customer-focused approach',
+      description:
+        'Lasting relationships with dealers, distributors, contractors, architects, and construction professionals.',
       icon: 'Headphones',
     },
   ],
   benefits: [
     {
-      title: 'Straightforward Ordering',
-      description: 'Direct communication with our team for quotations, availability, and lead times.',
+      title: 'EN 12004 Certified Grades',
+      description: 'Complete C1T, C2T, C2TE, and C2TE S1 portfolio for interior and heavy-duty exterior projects.',
     },
     {
-      title: 'Verified Documentation',
-      description: 'Request official specifications and technical guidance directly upon inquiry.',
+      title: 'Complete Tiling System',
+      description: 'Adhesives, Epoxy & Tile Grouts, Grout Admix, SBR Waterproofing Liquid, and Tile Cleaner.',
     },
     {
-      title: 'Responsive Follow-Up',
-      description: 'Fast assistance through structured inquiry tracking and WhatsApp support.',
+      title: 'Direct Project & Dealer Support',
+      description: 'Fast quotations, test reports, and technical selection guidance via inquiry form or WhatsApp.',
     },
   ],
-  specifications: [],
+  specifications: RELEXBOND_PRODUCTS[0].specs.map((s) => ({
+    group: 'SUPER POWER (TYPE-1-C1T)',
+    label: s.property,
+    value: s.result,
+  })),
   applications: [
     {
-      title: 'Architectural Installations',
-      industry: 'Architecture & Interiors',
+      title: 'Tile fixing',
+      industry: 'Walls & Floors',
       description:
-        'Suitable for modern commercial and residential architectural projects requiring clean visual integration.',
-      benefit: 'Clean finish and dependable fit for structured installations.',
+        'Ceramic and vitrified tiles, marble, granite and natural stone on walls and floors.',
+      benefit: 'Strong polymer-modified bond across interior and exterior installations.',
       image: {
-        url: '/images/app-architecture.jpg',
-        alt: 'Minimalist architectural facade application',
+        url: '/images/catalog/application-tile-fixing.webp',
+        alt: 'Tile fixing application',
       },
     },
     {
-      title: 'Industrial & Workshop Use',
-      industry: 'Manufacturing & Assembly',
-      description:
-        'Designed for practical workshop workflows, structured assembly, and OEM applications.',
-      benefit: 'Consistent handling across repeat project requirements.',
+      title: 'Wet areas',
+      industry: 'Water Resistance',
+      description: 'Kitchens, bathrooms, swimming pools and fountains.',
+      benefit: 'Reliable adhesion and stain-free epoxy grout protection in moisture-heavy zones.',
       image: {
-        url: '/images/app-industrial.jpg',
-        alt: 'Precision industrial workspace application',
+        url: '/images/catalog/application-wet-areas.webp',
+        alt: 'Wet area application',
+      },
+    },
+    {
+      title: 'Repair & waterproofing',
+      industry: 'Protection',
+      description: 'Bond coating, waterproof repair plaster and crack repair.',
+      benefit: 'Prevents leakage and dampness while boosting repair mortar durability.',
+      image: {
+        url: '/images/catalog/application-waterproofing.webp',
+        alt: 'Waterproofing repair application',
+      },
+    },
+    {
+      title: 'High traffic areas',
+      industry: 'Commercial',
+      description: 'Hospitals, operation theatres, restaurants and cafeterias.',
+      benefit: 'High compressive strength, chemical resistance and easy maintenance.',
+      image: {
+        url: '/images/catalog/application-high-traffic.webp',
+        alt: 'High traffic commercial tiling',
       },
     },
   ],
-  whyChooseUs: [
-    {
-      title: 'Quality',
-      description: 'Careful attention to material handling, finishing, and final dispatch.',
-      icon: 'Award',
-    },
-    {
-      title: 'Reliability',
-      description: 'Clear communication on stock availability, timelines, and delivery.',
-      icon: 'ShieldCheck',
-    },
-    {
-      title: 'Performance',
-      description: 'Built for steady day-to-day operation across intended use cases.',
-      icon: 'Gauge',
-    },
-    {
-      title: 'Durability',
-      description: 'Thoughtful construction suited for long-term service environments.',
-      icon: 'HardHat',
-    },
-    {
-      title: 'Customer Support',
-      description: 'Direct access to our team by phone, inquiry form, and WhatsApp.',
-      icon: 'MessageSquare',
-    },
-  ],
-  faqs: [
-    {
-      question: 'How do I request pricing or a formal quotation?',
-      answer:
-        'Submit the inquiry form on our Contact or Product page with your required quantity and location, or reach out directly via WhatsApp for a prompt response.',
-    },
-    {
-      question: 'How can I receive technical specifications?',
-      answer:
-        'Contact our team through the inquiry form or WhatsApp and we will share the official technical details relevant to your requirement.',
-    },
-    {
-      question: 'Do you support bulk or project-specific inquiries?',
-      answer:
-        'Yes. Include your company name, project scope, and timeline in the inquiry form so our team can respond with accurate availability and guidance.',
-    },
-  ],
+  whyChooseUs: [],
+  faqs: [],
   brochureUrl: '',
-  seoTitle: 'Series One | Product Showcase',
+  seoTitle: 'Tile Adhesive, Epoxy Grout & Waterproofing Chemicals',
   seoDescription:
-    'Explore product overview, applications, gallery, and direct WhatsApp or inquiry form contact.',
+    'Manufacturer and supplier of high-quality tile adhesives, epoxy grouts, waterproofing chemicals and tile cleaners for modern construction and tiling applications.',
   isPublished: true,
 };
 
 export const FALLBACK_SETTINGS: SiteSettingsData = {
-  companyName: 'KOVA',
-  companyTagline: 'Focused single-product engineering and direct customer inquiries.',
+  companyName: '',
+  companyTagline: CATALOG_META.tagline,
   logoUrl: '',
-  logoText: 'KOVA',
+  logoText: '',
   email: '',
   phone: '',
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '',
   address: '',
   city: '',
   country: '',
-  businessHours: 'Mon – Sat, 09:30 – 18:30',
+  businessHours: '',
   socialLinks: {
     linkedin: '',
     instagram: '',
@@ -181,44 +166,26 @@ export const FALLBACK_SETTINGS: SiteSettingsData = {
     twitter: '',
   },
   about: {
-    story:
-      'Focused on delivering a single flagship product with transparent communication, dependable supply, and attentive customer support.',
-    background:
-      'Dedicated to presenting our flagship product clearly with direct inquiry and WhatsApp assistance.',
-    mission:
-      'To provide dependable product quality backed by clear documentation and responsive customer service.',
-    vision:
-      'To build long-term customer trust through consistency, honesty, and straightforward support.',
-    qualityCommitment:
-      'Every inquiry, shipment, and support request is handled directly with attention to detail and accountability.',
-    values: [
-      {
-        title: 'Clarity',
-        description: 'Clear product information, honest specifications, and direct communication.',
-      },
-      {
-        title: 'Consistency',
-        description: 'Disciplined execution across every inquiry and shipment.',
-      },
-      {
-        title: 'Accountability',
-        description: 'Responsive support before and after your inquiry is received.',
-      },
-    ],
+    story: '',
+    background: '',
+    mission: '',
+    vision: '',
+    qualityCommitment: '',
+    values: [],
     companyImages: [
       {
-        url: '/images/company-studio.jpg',
-        alt: 'Minimalist concrete and glass studio interior',
-        caption: 'Design & Inquiry Studio',
+        url: CATALOG_META.aboutImage,
+        alt: 'Tile adhesive application with notched trowel',
+        caption: 'Precision Tile Fixing',
       },
     ],
   },
   seo: {
-    defaultTitle: 'KOVA | Single-Product Business Website',
+    defaultTitle: 'Tile Adhesive, Epoxy Grout & Waterproofing Chemicals',
     defaultDescription:
-      'Explore our flagship product, applications, and submit an inquiry directly via form or WhatsApp.',
-    ogImageUrl: '/images/hero-product.jpg',
-    siteName: 'KOVA',
+      'High-quality tile adhesives, epoxy grouts, waterproofing chemicals and tile cleaners for modern construction and tiling applications.',
+    ogImageUrl: CATALOG_META.bannerImage,
+    siteName: '',
   },
   footerNote: '',
 };
