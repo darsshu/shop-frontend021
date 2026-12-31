@@ -1,0 +1,161 @@
+import Link from 'next/link';
+import { Mail, Phone, MapPin, MessageCircle, ArrowUpRight } from 'lucide-react';
+import type { ProductData, SiteSettingsData } from '@/types';
+import { buildWhatsAppUrl, formatFullAddress, getDisplayPhone } from '@/lib/utils';
+import { BrandMark } from './BrandMark';
+
+interface FooterProps {
+  settings: SiteSettingsData;
+  product: ProductData | null;
+}
+
+export function Footer({ settings, product }: FooterProps) {
+  const year = new Date().getFullYear();
+  const displayPhone = getDisplayPhone(settings.phone, settings.whatsappNumber);
+  const fullAddress = formatFullAddress(settings.address, settings.city, settings.country);
+  const whatsappUrl = buildWhatsAppUrl({
+    whatsappNumber: settings.whatsappNumber,
+    productName: product?.name || settings.companyName,
+    message: 'Hello, I would like to inquire about your product.',
+  });
+
+  const socialItems = [
+    { label: 'LinkedIn', href: settings.socialLinks?.linkedin },
+    { label: 'Instagram', href: settings.socialLinks?.instagram },
+    { label: 'Facebook', href: settings.socialLinks?.facebook },
+    { label: 'YouTube', href: settings.socialLinks?.youtube },
+    { label: 'X / Twitter', href: settings.socialLinks?.twitter },
+  ].filter((item) => Boolean(item.href));
+
+  return (
+    <footer className="bg-charcoal text-white border-t border-line-dark">
+      <div className="container-page py-9 lg:py-20">
+        <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-12 lg:gap-12">
+          {/* Brand Column */}
+          <div className="lg:col-span-4 space-y-5">
+            <BrandMark settings={settings} inverted />
+            <p className="text-sm leading-relaxed text-silver max-w-sm">
+              {settings.companyTagline ||
+                'Focused single-product showcase with direct inquiry and customer support.'}
+            </p>
+            {whatsappUrl && (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 bg-white text-ink text-xs font-medium uppercase tracking-[0.14em] hover:bg-surface transition-colors"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                WhatsApp Inquiry
+              </a>
+            )}
+          </div>
+
+          {/* Navigation Column */}
+          <div className="lg:col-span-3 space-y-4">
+            <h2 className="text-xs font-medium uppercase tracking-[0.18em] text-silver">
+              Navigation
+            </h2>
+            <ul className="space-y-1">
+              {[
+                { label: 'Home', href: '/' },
+                { label: 'Product Details', href: '/product' },
+                { label: 'Applications', href: '/#applications' },
+                { label: 'About Company', href: '/about' },
+                { label: 'Contact & Inquiry', href: '/contact' },
+              ].map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex items-center min-h-[40px] text-sm text-white/85 hover:text-white transition-colors"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Contact Column */}
+          <div className="lg:col-span-5 space-y-4">
+            <h2 className="text-xs font-medium uppercase tracking-[0.18em] text-silver">
+              Contact Details
+            </h2>
+            <ul className="space-y-3 text-sm text-white/85">
+              {settings.email && (
+                <li>
+                  <a
+                    href={`mailto:${settings.email}`}
+                    className="inline-flex items-center gap-3 min-h-[40px] hover:text-white transition-colors break-all"
+                  >
+                    <Mail className="h-4 w-4 shrink-0 text-silver" aria-hidden="true" />
+                    <span>{settings.email}</span>
+                  </a>
+                </li>
+              )}
+              {displayPhone && (
+                <li>
+                  <a
+                    href={`tel:${displayPhone.replace(/\s+/g, '')}`}
+                    className="inline-flex items-center gap-3 min-h-[40px] hover:text-white transition-colors"
+                  >
+                    <Phone className="h-4 w-4 shrink-0 text-silver" aria-hidden="true" />
+                    <span>{displayPhone}</span>
+                  </a>
+                </li>
+              )}
+              {fullAddress && (
+                <li className="flex items-start gap-3">
+                  <MapPin className="h-4 w-4 shrink-0 text-silver mt-0.5" aria-hidden="true" />
+                  <span className="leading-relaxed">{fullAddress}</span>
+                </li>
+              )}
+            </ul>
+
+            {socialItems.length > 0 && (
+              <div className="pt-3 flex flex-wrap gap-3">
+                {socialItems.map((social) => (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 min-h-[40px] px-3 border border-line-dark text-xs uppercase tracking-[0.12em] text-silver hover:text-white hover:border-white transition-colors"
+                  >
+                    {social.label}
+                    <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Bottom Legal Bar */}
+        <div className="mt-12 pt-8 border-t border-line-dark flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between text-xs text-silver">
+          <div className="space-y-1">
+            <p>
+              © {year} {settings.companyName || 'KOVA'}. All rights reserved.
+            </p>
+            {settings.footerNote && <p className="text-silver/70">{settings.footerNote}</p>}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link
+              href="/privacy-policy"
+              className="min-h-[40px] inline-flex items-center hover:text-white transition-colors"
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              href="/terms-and-conditions"
+              className="min-h-[40px] inline-flex items-center hover:text-white transition-colors"
+            >
+              Terms &amp; Conditions
+            </Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

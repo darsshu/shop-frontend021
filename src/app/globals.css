@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
+
+  --color-ink: #0a0a0a;
+  --color-charcoal: #141414;
+  --color-graphite: #1f1f22;
+  --color-muted: #52525b;
+  --color-silver: #a1a1aa;
+  --color-line: #e4e4e7;
+  --color-line-dark: #27272a;
+  --color-surface: #f4f4f5;
+  --color-paper: #ffffff;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+    font-size: 14px; /* Compact ~87% proportional scale on mobile */
+  }
+
+  @media (min-width: 640px) {
+    html {
+      font-size: 16px; /* Full 100% scale on tablet and desktop */
+    }
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #0a0a0a;
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
+    letter-spacing: -0.025em;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    touch-action: manipulation;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #0a0a0a;
+    outline-offset: 2px;
+  }
+
+  [aria-invalid='true']:focus-visible {
+    outline: 2px solid #dc2626;
+    outline-offset: 0;
+  }
+
+  /* Keep browser autofill background crisp white instead of pale blue */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+    -webkit-text-fill-color: #0a0a0a;
+    caret-color: #0a0a0a;
+  }
+}
+
+/* Web-standard accessible form error classes */
+.field-error-text {
+  color: #dc2626;
+  animation: fieldErrorIn 0.22s ease-out both;
+}
+
+.field-error-input {
+  border-color: #dc2626 !important;
+  background-color: #fef2f2;
+}
+
+.field-error-input:focus {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 1px #dc2626;
+  outline: none;
+}
+
+.field-error-alert {
+  color: #b91c1c;
+  background-color: #fef2f2;
+  border: 1px solid #fca5a5;
+  animation: fieldErrorIn 0.25s ease-out both;
+}
+
+@keyframes fieldErrorIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sectionPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* Fluid editorial typography utilities */
+.text-hero {
+  font-size: clamp(1.85rem, 5.4vw + 0.65rem, 4.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+.text-section {
+  font-size: clamp(1.45rem, 3vw + 0.55rem, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.text-lead {
+  font-size: clamp(0.95rem, 0.55vw + 0.78rem, 1.2rem);
+  line-height: 1.6;
+}
+
+.container-page {
+  width: 100%;
+  max-width: 1360px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(0.9rem, 3vw, 3rem);
+  padding-right: clamp(0.9rem, 3vw, 3rem);
+}
+
+/* Subtle architectural transitions */
+.fade-in-up {
+  animation: fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .fade-in-up {
+    animation: none;
+  }
+}
