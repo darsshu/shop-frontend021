@@ -1,22 +1,22 @@
 import type { NextConfig } from 'next';
 
-const configuredApiUrl = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api').replace(
+const DEFAULT_PROD_API = 'https://shop-backend-j1sm.onrender.com/api';
+const configuredApiUrl = (process.env.NEXT_PUBLIC_API_URL || DEFAULT_PROD_API).replace(
   /\/+$/,
   ''
 );
-const isLocalApiProxy = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(configuredApiUrl);
+
+const proxyOrigin = configuredApiUrl
+  .replace(/\/api$/, '')
+  .replace('://localhost', '://127.0.0.1');
 
 const nextConfig: NextConfig = {
   devIndicators: false,
   async rewrites() {
-    if (!isLocalApiProxy) return [];
-    const origin = configuredApiUrl
-      .replace(/\/api$/, '')
-      .replace('://localhost', '://127.0.0.1');
     return [
       {
         source: '/api/:path*',
-        destination: `${origin}/api/:path*`,
+        destination: `${proxyOrigin}/api/:path*`,
       },
     ];
   },

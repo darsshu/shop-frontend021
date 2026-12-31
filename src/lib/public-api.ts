@@ -6,7 +6,7 @@ export async function fetchPublicSiteData(): Promise<PublicSitePayload> {
   try {
     const res = await fetch(`${API_URL}/public/site`, {
       next: { revalidate: 10 },
-      signal: AbortSignal.timeout(4000),
+      signal: AbortSignal.timeout(15000),
     });
 
     if (!res.ok) {

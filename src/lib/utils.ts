@@ -1,29 +1,16 @@
 export const API_URL = (
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'
+  process.env.NEXT_PUBLIC_API_URL || 'https://shop-backend-j1sm.onrender.com/api'
 ).replace(/\/+$/, '');
 
 /**
- * Resolves the API base URL for browser requests.
- * When NEXT_PUBLIC_API_URL points to localhost (local dev / LAN phone testing),
- * uses same-origin `/api` proxied through Next.js rewrites so phones on Wi-Fi
- * avoid port 5000 firewall blocks, CORS issues, and cross-port cookie issues.
- * On Vercel production (https://...onrender.com/api), calls the backend directly.
+ * Browser requests always use same-origin `/api`, proxied via Next.js rewrites to
+ * `NEXT_PUBLIC_API_URL` (Render in production, localhost:5000 in local dev).
+ * This ensures first-party HttpOnly admin cookies work reliably on iOS Safari,
+ * Chrome, Brave, Incognito, and local Wi-Fi testing with zero third-party cookie blocking.
  */
 export function getClientApiUrl(): string {
   if (typeof window === 'undefined') return API_URL;
-
-  try {
-    const parsed = new URL(API_URL);
-    const isApiLocalhost =
-      parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
-    if (isApiLocalhost) {
-      return '/api';
-    }
-  } catch {
-    // Fallback to configured API_URL
-  }
-
-  return API_URL;
+  return '/api';
 }
 
 export const SITE_URL = (
