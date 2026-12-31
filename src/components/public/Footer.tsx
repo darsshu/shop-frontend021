@@ -43,10 +43,13 @@ export function Footer({ settings, product }: FooterProps) {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 bg-white text-ink text-xs font-medium uppercase tracking-[0.14em] hover:bg-surface transition-colors"
+                className="btn-sweep-light group inline-flex items-center justify-center gap-2 min-h-[48px] px-5 bg-white text-ink border border-white text-xs font-medium uppercase tracking-[0.14em]"
               >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                WhatsApp Inquiry
+                <MessageCircle
+                  className="h-4 w-4 transition-transform duration-300 group-hover:scale-110"
+                  aria-hidden="true"
+                />
+                <span>WhatsApp Inquiry</span>
               </a>
             )}
           </div>
@@ -67,7 +70,7 @@ export function Footer({ settings, product }: FooterProps) {
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="inline-flex items-center min-h-[40px] text-sm text-white/85 hover:text-white transition-colors"
+                    className="link-underline min-h-[40px] text-sm text-white/85 hover:text-white transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -120,10 +123,13 @@ export function Footer({ settings, product }: FooterProps) {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 min-h-[40px] px-3 border border-line-dark text-xs uppercase tracking-[0.12em] text-silver hover:text-white hover:border-white transition-colors"
+                    className="btn-sweep-inverted group inline-flex items-center gap-1 min-h-[40px] px-3 border border-line-dark text-xs uppercase tracking-[0.12em] text-silver"
                   >
-                    {social.label}
-                    <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    <span>{social.label}</span>
+                    <ArrowUpRight
+                      className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
                   </a>
                 ))}
               </div>

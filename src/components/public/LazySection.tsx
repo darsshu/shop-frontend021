@@ -71,8 +71,7 @@ export function LazySection({
       <div
         ref={ref}
         aria-busy="true"
-        className={`w-full ${skeletonHeightClass} bg-surface border border-line/60 ${className}`}
-        style={{ animation: 'sectionPulse 1.6s ease-in-out infinite' }}
+        className={`w-full ${skeletonHeightClass} skeleton-shimmer border border-line/60 ${className}`}
       />
     );
   }

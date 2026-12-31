@@ -120,22 +120,61 @@
   }
 }
 
+@keyframes marqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes subtlePing {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  75%,
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1.0);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+
 /* Fluid editorial typography utilities */
 .text-hero {
   font-size: clamp(1.85rem, 5.4vw + 0.65rem, 4.75rem);
-  line-height: 1.04;
-  letter-spacing: -0.035em;
+  line-height: 1.03;
+  letter-spacing: -0.038em;
 }
 
 .text-section {
   font-size: clamp(1.45rem, 3vw + 0.55rem, 3rem);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  line-height: 1.08;
+  letter-spacing: -0.032em;
 }
 
 .text-lead {
   font-size: clamp(0.95rem, 0.55vw + 0.78rem, 1.2rem);
-  line-height: 1.6;
+  line-height: 1.62;
 }
 
 .container-page {
@@ -147,15 +186,360 @@
   padding-right: clamp(0.9rem, 3vw, 3rem);
 }
 
+/* Subtle architectural grid overlays */
+.bg-grid-subtle {
+  background-image:
+    linear-gradient(to right, rgba(10, 10, 10, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(10, 10, 10, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.bg-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Crisp radial mask so grid softly fades at edges */
+.mask-radial-fade {
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 35%, transparent 100%);
+}
+
+/* Architectural sliding curtain hover buttons */
+.btn-sweep-dark {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
+}
+
+.btn-sweep-dark::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: #27272a;
+  transform: translate3d(-101%, 0, 0);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-sweep-dark:hover::before,
+.btn-sweep-dark:focus-visible::before {
+  transform: translate3d(0, 0, 0);
+}
+
+.btn-sweep-light {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
+}
+
+.btn-sweep-light::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: #0a0a0a;
+  transform: translate3d(0, 101%, 0);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-sweep-light:hover,
+.btn-sweep-light:focus-visible {
+  color: #ffffff;
+}
+
+.btn-sweep-light:hover::before,
+.btn-sweep-light:focus-visible::before {
+  transform: translate3d(0, 0, 0);
+}
+
+.btn-sweep-inverted {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
+}
+
+.btn-sweep-inverted::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: #ffffff;
+  transform: translate3d(0, 101%, 0);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-sweep-inverted:hover,
+.btn-sweep-inverted:focus-visible {
+  color: #0a0a0a;
+  border-color: #ffffff;
+}
+
+.btn-sweep-inverted:hover::before,
+.btn-sweep-inverted:focus-visible::before {
+  transform: translate3d(0, 0, 0);
+}
+
+/* Smooth architectural underline reveal */
+.link-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.link-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.link-underline:hover::after,
+.link-underline:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Monochrome shimmer skeleton */
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #f4f4f5 0%, #e4e4e7 50%, #f4f4f5 100%);
+  background-size: 200% 100%;
+  animation: shimmerSweep 1.6s ease-in-out infinite;
+}
+
+/* Infinite marquee track */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 34s linear infinite;
+}
+
+.marquee-wrapper:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Subtle corner bracket accents on architectural cards */
+.card-architectural {
+  position: relative;
+  transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-architectural::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background-color: #0a0a0a;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-architectural:hover::after {
+  width: 100%;
+}
+
+.card-architectural-dark {
+  position: relative;
+  transition: border-color 0.35s ease, background-color 0.35s ease;
+}
+
+.card-architectural-dark::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background-color: #ffffff;
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-architectural-dark:hover::after {
+  width: 100%;
+}
+
+/* Floating WhatsApp ambient ring */
+.animate-subtle-ping {
+  animation: subtlePing 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Slow Ken Burns on active carousel slide */
+.animate-ken-burns {
+  animation: kenBurnsSlow 7s ease-out forwards;
+}
+
+/* Gallery-grade diagonal sheen sweep over images on hover */
+.image-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.image-sheen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.14) 48%,
+    rgba(255, 255, 255, 0.04) 55%,
+    transparent 80%
+  );
+  transform: translate3d(-130%, 0, 0);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.image-sheen:hover::before,
+.group:hover .image-sheen::before {
+  transform: translate3d(130%, 0, 0);
+}
+
+/* Crisp architectural corner registration brackets */
+.corner-brackets {
+  position: relative;
+}
+
+.corner-brackets::before,
+.corner-brackets::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 20;
+  border-color: rgba(10, 10, 10, 0.65);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease;
+}
+
+.corner-brackets::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid;
+  border-left: 2px solid;
+}
+
+.corner-brackets::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid;
+  border-right: 2px solid;
+}
+
+.corner-brackets:hover::before,
+.corner-brackets:hover::after,
+.group:hover .corner-brackets::before,
+.group:hover .corner-brackets::after {
+  width: 24px;
+  height: 24px;
+  border-color: #0a0a0a;
+}
+
+.corner-brackets-light::before,
+.corner-brackets-light::after {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.corner-brackets-light:hover::before,
+.corner-brackets-light:hover::after,
+.group:hover .corner-brackets-light::before,
+.group:hover .corner-brackets-light::after {
+  border-color: #ffffff;
+}
+
+/* Elevated architectural boxes with crisp layered shadow */
+.box-elevated {
+  background-color: #ffffff;
+  border: 1px solid #e4e4e7;
+  box-shadow:
+    0 1px 0 rgba(10, 10, 10, 0.03),
+    0 12px 32px -20px rgba(10, 10, 10, 0.16);
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.box-elevated:hover {
+  border-color: #a1a1aa;
+  box-shadow:
+    0 1px 0 rgba(10, 10, 10, 0.05),
+    0 22px 44px -22px rgba(10, 10, 10, 0.24);
+  transform: translate3d(0, -3px, 0);
+}
+
+.box-elevated-dark {
+  background: linear-gradient(180deg, rgba(31, 31, 34, 0.72) 0%, rgba(20, 20, 20, 0.92) 100%);
+  border: 1px solid #27272a;
+  box-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.75);
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease;
+}
+
+.box-elevated-dark:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 28px 60px -28px rgba(0, 0, 0, 0.92);
+  transform: translate3d(0, -4px, 0);
+}
+
+/* Offset architectural backdrop plate for hero / showcase images */
+.frame-plate {
+  position: relative;
+}
+
+.frame-plate::before {
+  content: '';
+  position: absolute;
+  inset: 10px -10px -10px 10px;
+  border: 1px solid #e4e4e7;
+  background-color: #f4f4f5;
+  z-index: 0;
+  pointer-events: none;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.frame-plate:hover::before {
+  transform: translate3d(3px, 3px, 0);
+}
+
+@media (max-width: 639px) {
+  .frame-plate::before {
+    inset: 6px -6px -6px 6px;
+  }
+}
+
+.frame-plate > * {
+  position: relative;
+  z-index: 1;
+}
+
 /* Subtle architectural transitions */
 .fade-in-up {
-  animation: fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeInUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -167,7 +551,25 @@
   html {
     scroll-behavior: auto;
   }
-  .fade-in-up {
+  .fade-in-up,
+  .marquee-track,
+  .animate-subtle-ping,
+  .animate-ken-burns,
+  .skeleton-shimmer {
     animation: none;
+  }
+  .btn-sweep-dark::before,
+  .btn-sweep-light::before,
+  .btn-sweep-inverted::before,
+  .card-architectural::after,
+  .card-architectural-dark::after,
+  .link-underline::after,
+  .image-sheen::before,
+  .corner-brackets::before,
+  .corner-brackets::after,
+  .box-elevated,
+  .box-elevated-dark,
+  .frame-plate::before {
+    transition: none;
   }
 }

@@ -10,6 +10,14 @@ import { IconRenderer } from '@/components/public/IconRenderer';
 import { ProductCarousel } from '@/components/public/ProductCarousel';
 import { LazySection } from '@/components/public/LazySection';
 import { JsonLd } from '@/components/public/JsonLd';
+import {
+  EditorialEyebrow,
+  HeroMediaReveal,
+  MaskReveal,
+  MotionReveal,
+  StaggerContainer,
+  StaggerItem,
+} from '@/components/public/MotionPrimitives';
 import type { GalleryItem } from '@/types';
 
 const ProductGallery = dynamic(
@@ -17,8 +25,8 @@ const ProductGallery = dynamic(
   {
     loading: () => (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="sm:col-span-2 aspect-[16/10] bg-white border border-line animate-pulse" />
-        <div className="aspect-[4/3] bg-white border border-line animate-pulse" />
+        <div className="sm:col-span-2 aspect-[16/10] skeleton-shimmer border border-line" />
+        <div className="aspect-[4/3] skeleton-shimmer border border-line" />
       </div>
     ),
   }
@@ -27,14 +35,14 @@ const ProductGallery = dynamic(
 const FaqAccordion = dynamic(
   () => import('@/components/public/FaqAccordion').then((m) => m.FaqAccordion),
   {
-    loading: () => <div className="h-40 bg-surface border border-line animate-pulse" />,
+    loading: () => <div className="h-40 skeleton-shimmer border border-line" />,
   }
 );
 
 const InquiryForm = dynamic(
   () => import('@/components/public/InquiryForm').then((m) => m.InquiryForm),
   {
-    loading: () => <div className="h-80 bg-surface border border-line animate-pulse" />,
+    loading: () => <div className="h-80 skeleton-shimmer border border-line" />,
   }
 );
 
@@ -117,8 +125,12 @@ export default async function ProductPage() {
       <JsonLd data={productSchema} />
 
       {/* Product Hero */}
-      <section className="bg-white border-b border-line py-7 sm:py-14 lg:py-20">
-        <div className="container-page space-y-5 sm:space-y-8">
+      <section className="relative bg-white border-b border-line py-7 sm:py-14 lg:py-20 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-grid-subtle mask-radial-fade"
+        />
+        <div className="relative container-page space-y-5 sm:space-y-8">
           <nav aria-label="Breadcrumb" className="text-xs uppercase tracking-[0.16em] text-muted">
             <Link href="/" className="hover:text-ink transition-colors">
               Home
@@ -130,32 +142,42 @@ export default async function ProductPage() {
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12 lg:items-center">
             <div className="lg:col-span-6 space-y-6">
               {product.tagline && (
-                <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
-                  {product.tagline}
-                </p>
+                <MotionReveal immediate y={10} delay={0.04}>
+                  <EditorialEyebrow label={product.tagline} />
+                </MotionReveal>
               )}
-              <h1 className="text-hero font-medium text-ink">{product.name}</h1>
-              <p className="text-lead text-muted">{product.shortDescription}</p>
+              <MaskReveal immediate delay={0.08}>
+                <h1 className="text-hero font-medium text-ink">{product.name}</h1>
+              </MaskReveal>
+              <MotionReveal immediate y={12} delay={0.18}>
+                <p className="text-lead text-muted">{product.shortDescription}</p>
+              </MotionReveal>
 
-              <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-2">
+              <MotionReveal immediate y={12} delay={0.26} className="flex flex-col sm:flex-row flex-wrap gap-3 pt-2">
                 {whatsappUrl && (
                   <a
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 min-h-[52px] px-7 bg-ink text-white text-xs font-medium uppercase tracking-[0.16em] hover:bg-graphite transition-colors"
+                    className="btn-sweep-dark group inline-flex items-center justify-center gap-2 min-h-[52px] px-7 bg-ink text-white text-xs font-medium uppercase tracking-[0.16em]"
                   >
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    WhatsApp Inquiry
+                    <MessageCircle
+                      className="h-4 w-4 transition-transform duration-300 group-hover:scale-110"
+                      aria-hidden="true"
+                    />
+                    <span>WhatsApp Inquiry</span>
                   </a>
                 )}
 
                 <a
                   href="#product-inquiry"
-                  className="inline-flex items-center justify-center gap-2 min-h-[52px] px-7 border border-ink text-ink text-xs font-medium uppercase tracking-[0.16em] hover:bg-surface transition-colors"
+                  className="btn-sweep-light group inline-flex items-center justify-center gap-2 min-h-[52px] px-7 border border-ink text-ink text-xs font-medium uppercase tracking-[0.16em]"
                 >
-                  Request Quote
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <span>Request Quote</span>
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
                 </a>
 
                 {product.brochureUrl && (
@@ -164,16 +186,16 @@ export default async function ProductPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     download
-                    className="inline-flex items-center justify-center gap-2 min-h-[52px] px-6 border border-line bg-surface text-ink text-xs font-medium uppercase tracking-[0.16em] hover:border-ink transition-colors"
+                    className="btn-sweep-light inline-flex items-center justify-center gap-2 min-h-[52px] px-6 border border-line bg-surface text-ink text-xs font-medium uppercase tracking-[0.16em] hover:border-ink"
                   >
                     <Download className="h-4 w-4" aria-hidden="true" />
-                    Brochure PDF
+                    <span>Brochure PDF</span>
                   </a>
                 )}
-              </div>
+              </MotionReveal>
             </div>
 
-            <div className="lg:col-span-6">
+            <HeroMediaReveal className="lg:col-span-6">
               <ProductCarousel
                 images={carouselSlides}
                 productName={product.name}
@@ -181,7 +203,7 @@ export default async function ProductPage() {
                 showThumbnails
                 aspectClass="aspect-[16/10] sm:aspect-[4/3]"
               />
-            </div>
+            </HeroMediaReveal>
           </div>
         </div>
       </section>
@@ -221,25 +243,35 @@ export default async function ProductPage() {
       {product.features?.length > 0 && (
         <section className="bg-white border-b border-line py-9 sm:py-20">
           <div className="container-page space-y-6 sm:space-y-10">
-            <LazySection variant="fade-up">
+            <MaskReveal>
               <h2 className="text-section font-medium text-ink">Features</h2>
-            </LazySection>
-            <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-l border-line">
+            </MaskReveal>
+            <StaggerContainer
+              className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"
+              stagger={0.07}
+            >
               {product.features.map((feature, idx) => (
-                <LazySection
-                  key={`${feature.title}-${idx}`}
-                  variant="fade-up"
-                  delay={idx * 75}
-                  className="h-full"
-                >
-                  <article className="h-full p-4 sm:p-8 border-r border-b border-line space-y-3 sm:space-y-4">
-                    <IconRenderer name={feature.icon} className="h-5 w-5 text-ink" />
-                    <h3 className="font-display text-lg font-medium text-ink">{feature.title}</h3>
-                    <p className="text-sm leading-relaxed text-muted">{feature.description}</p>
+                <StaggerItem key={`${feature.title}-${idx}`} className="h-full">
+                  <article className="card-architectural box-elevated corner-brackets group h-full p-4 sm:p-7 overflow-hidden space-y-3 sm:space-y-4">
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none select-none absolute -top-2 right-2 font-display text-5xl font-semibold leading-none text-ink/[0.035] transition-colors duration-300 group-hover:text-ink/[0.07]"
+                    >
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span className="relative inline-flex h-10 w-10 items-center justify-center border border-line bg-surface text-ink transition-all duration-300 group-hover:bg-ink group-hover:text-white group-hover:border-ink">
+                      <IconRenderer name={feature.icon} className="h-5 w-5" />
+                    </span>
+                    <h3 className="relative font-display text-base sm:text-lg font-medium text-ink">
+                      {feature.title}
+                    </h3>
+                    <p className="relative text-xs sm:text-sm leading-relaxed text-muted">
+                      {feature.description}
+                    </p>
                   </article>
-                </LazySection>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerContainer>
           </div>
         </section>
       )}
@@ -274,15 +306,21 @@ export default async function ProductPage() {
 
             <div className="space-y-8">
               {Array.from(groupedSpecs.entries()).map(([group, specs]) => (
-                <div key={group} className="bg-white border border-line">
-                  <div className="px-5 py-3 bg-ink text-white text-xs font-medium uppercase tracking-[0.18em]">
-                    {group}
+                <div
+                  key={group}
+                  className="corner-brackets bg-white border border-line shadow-[0_14px_36px_-24px_rgba(10,10,10,0.2)]"
+                >
+                  <div className="px-5 py-3.5 bg-ink text-white flex items-center justify-between text-xs font-medium uppercase tracking-[0.18em]">
+                    <span>{group}</span>
+                    <span className="text-[10px] text-silver tabular-nums">
+                      {String(specs.length).padStart(2, '0')} ITEMS
+                    </span>
                   </div>
                   <dl className="divide-y divide-line">
                     {specs.map((spec, idx) => (
                       <div
                         key={`${spec.label}-${idx}`}
-                        className="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 px-5 py-4"
+                        className="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 px-5 py-4 hover:bg-surface/80 transition-colors border-l-2 border-l-transparent hover:border-l-ink"
                       >
                         <dt className="sm:col-span-5 text-xs sm:text-sm font-medium uppercase sm:normal-case tracking-[0.08em] sm:tracking-normal text-muted">
                           {spec.label}
@@ -305,14 +343,14 @@ export default async function ProductPage() {
         <section className="bg-white border-b border-line py-9 sm:py-20">
           <LazySection className="container-page space-y-6 sm:space-y-10">
             <h2 className="text-section font-medium text-ink">Applications</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
               {product.applications.map((app, idx) => (
                 <article
                   key={`${app.title}-${idx}`}
-                  className="border border-line bg-surface flex flex-col"
+                  className="card-architectural box-elevated corner-brackets group p-2 flex flex-col"
                 >
                   {app.image?.url && (
-                    <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-line">
+                    <div className="image-sheen relative aspect-[4/3] w-full overflow-hidden bg-surface">
                       <Image
                         src={app.image.url}
                         alt={app.image.alt || app.title}
@@ -320,20 +358,29 @@ export default async function ProductPage() {
                         loading="lazy"
                         decoding="async"
                         sizes="(max-width: 768px) 100vw, 50vw"
-                        className="object-cover"
+                        className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
                       />
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 bg-black/70 backdrop-blur-md border border-white/15 text-[10px] font-medium uppercase tracking-[0.18em] text-white/95 tabular-nums"
+                      >
+                        <span className="h-1 w-1 rounded-full bg-white/80" />
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      {app.industry && (
+                        <span className="absolute top-3 right-3 z-10 px-2.5 py-1 bg-white/90 backdrop-blur-md border border-line text-[10px] font-medium uppercase tracking-[0.16em] text-ink">
+                          {app.industry}
+                        </span>
+                      )}
                     </div>
                   )}
-                  <div className="p-6 space-y-3">
-                    {app.industry && (
-                      <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
-                        {app.industry}
-                      </p>
-                    )}
-                    <h3 className="font-display text-xl font-medium text-ink">{app.title}</h3>
-                    <p className="text-sm leading-relaxed text-muted">{app.description}</p>
+                  <div className="p-5 sm:p-6 space-y-3 flex-1 flex flex-col justify-between">
+                    <div className="space-y-2.5">
+                      <h3 className="font-display text-xl font-medium text-ink">{app.title}</h3>
+                      <p className="text-sm leading-relaxed text-muted">{app.description}</p>
+                    </div>
                     {app.benefit && (
-                      <p className="text-xs font-medium text-ink pt-2 border-t border-line">
+                      <p className="text-xs font-medium text-ink p-3 bg-surface border border-line">
                         Benefit: <span className="font-normal text-muted">{app.benefit}</span>
                       </p>
                     )}
@@ -400,13 +447,15 @@ export default async function ProductPage() {
               </a>
             )}
           </div>
-          <div className="lg:col-span-7 bg-white border border-line p-6 sm:p-8">
-            <InquiryForm
-              productId={product._id}
-              productName={product.name}
-              whatsappNumber={settings.whatsappNumber}
-              source="product"
-            />
+          <div className="lg:col-span-7 frame-plate pb-2.5 pr-2.5 sm:pb-3 sm:pr-3">
+            <div className="corner-brackets bg-white border border-line p-6 sm:p-8 shadow-[0_22px_50px_-28px_rgba(10,10,10,0.22)]">
+              <InquiryForm
+                productId={product._id}
+                productName={product.name}
+                whatsappNumber={settings.whatsappNumber}
+                source="product"
+              />
+            </div>
           </div>
         </LazySection>
       </section>

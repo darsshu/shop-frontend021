@@ -4,9 +4,11 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, MessageCircle, Loader2, ArrowRight, AlertCircle } from 'lucide-react';
 import { apiRequest, ApiError } from '@/lib/client-api';
 import { buildWhatsAppUrl } from '@/lib/utils';
+import { ARCHITECTURAL_EASE } from './MotionPrimitives';
 
 const inquiryFormSchema = z.object({
   name: z.string().trim().min(2, 'Please enter your full name').max(120),
@@ -118,9 +120,20 @@ export function InquiryForm({
 
   if (submittedData) {
     return (
-      <div className="border border-ink bg-surface p-6 sm:p-8 space-y-5">
+      <motion.div
+        initial={{ opacity: 0, y: 14, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.48, ease: ARCHITECTURAL_EASE }}
+        className="border border-ink bg-surface p-6 sm:p-8 space-y-5"
+      >
         <div className="flex items-start gap-3">
-          <CheckCircle2 className="h-6 w-6 shrink-0 text-ink mt-0.5" aria-hidden="true" />
+          <motion.div
+            initial={{ scale: 0.6, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.42, delay: 0.1, ease: ARCHITECTURAL_EASE }}
+          >
+            <CheckCircle2 className="h-6 w-6 shrink-0 text-ink mt-0.5" aria-hidden="true" />
+          </motion.div>
           <div className="space-y-1.5">
             <h3 className="font-display text-xl font-medium text-ink">
               Inquiry Saved Successfully
@@ -138,7 +151,7 @@ export function InquiryForm({
               href={submittedData.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 bg-ink text-white text-xs font-medium uppercase tracking-[0.14em] hover:bg-graphite transition-colors"
+              className="btn-sweep-dark inline-flex items-center justify-center gap-2 min-h-[48px] px-6 bg-ink text-white text-xs font-medium uppercase tracking-[0.14em]"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               Continue on WhatsApp
@@ -147,26 +160,32 @@ export function InquiryForm({
           <button
             type="button"
             onClick={() => setSubmittedData(null)}
-            className="inline-flex items-center justify-center min-h-[48px] px-6 border border-ink text-ink text-xs font-medium uppercase tracking-[0.14em] hover:bg-white transition-colors"
+            className="btn-sweep-light inline-flex items-center justify-center min-h-[48px] px-6 border border-ink text-ink text-xs font-medium uppercase tracking-[0.14em]"
           >
             Submit Another Inquiry
           </button>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate autoComplete="off" className="space-y-5">
-      {serverError && (
-        <div
-          role="alert"
-          className="field-error-alert flex items-start gap-2.5 px-4 py-3 text-sm"
-        >
-          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-600" aria-hidden="true" />
-          <span>{serverError}</span>
-        </div>
-      )}
+      <AnimatePresence>
+        {serverError && (
+          <motion.div
+            role="alert"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22 }}
+            className="field-error-alert flex items-start gap-2.5 px-4 py-3 text-sm"
+          >
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-600" aria-hidden="true" />
+            <span>{serverError}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className={`grid grid-cols-1 gap-5 ${compact ? '' : 'sm:grid-cols-2'}`}>
         <div className="space-y-1.5">
@@ -344,7 +363,7 @@ export function InquiryForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex items-center justify-center gap-2 min-h-[52px] px-7 bg-ink text-white text-xs font-medium uppercase tracking-[0.16em] hover:bg-graphite disabled:opacity-60 transition-colors"
+          className="btn-sweep-dark group inline-flex items-center justify-center gap-2 min-h-[52px] px-7 bg-ink text-white text-xs font-medium uppercase tracking-[0.16em] disabled:opacity-60"
         >
           {isSubmitting ? (
             <>
@@ -354,7 +373,10 @@ export function InquiryForm({
           ) : (
             <>
               Submit Inquiry
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-1"
+                aria-hidden="true"
+              />
             </>
           )}
         </button>

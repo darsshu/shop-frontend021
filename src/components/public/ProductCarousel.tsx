@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ChevronLeft,
   ChevronRight,
@@ -11,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import type { GalleryItem } from '@/types';
+import { ARCHITECTURAL_EASE } from './MotionPrimitives';
 
 interface ProductCarouselProps {
   images: GalleryItem[];
@@ -33,6 +35,7 @@ export function ProductCarousel({
   const count = slides.length;
 
   const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -49,15 +52,17 @@ export function ProductCarousel({
   }, []);
 
   const goTo = useCallback(
-    (next: number) => {
+    (next: number, dir?: number) => {
       if (count <= 1) return;
-      setIndex(((next % count) + count) % count);
+      const resolved = ((next % count) + count) % count;
+      setDirection(dir ?? (resolved >= index ? 1 : -1));
+      setIndex(resolved);
     },
-    [count]
+    [count, index]
   );
 
-  const goPrev = useCallback(() => goTo(index - 1), [goTo, index]);
-  const goNext = useCallback(() => goTo(index + 1), [goTo, index]);
+  const goPrev = useCallback(() => goTo(index - 1, -1), [goTo, index]);
+  const goNext = useCallback(() => goTo(index + 1, 1), [goTo, index]);
 
   // Auto-advance (paused on hover, lightbox, reduced motion, or single slide)
   useEffect(() => {
@@ -65,6 +70,7 @@ export function ProductCarousel({
       return;
     }
     const timer = window.setInterval(() => {
+      setDirection(1);
       setIndex((prev) => (prev + 1) % count);
     }, autoPlayMs);
     return () => window.clearInterval(timer);
@@ -114,6 +120,7 @@ export function ProductCarousel({
   if (count === 0) return null;
 
   const activeSlide = slides[index] || slides[0];
+  const autoplayActive = count > 1 && isPlaying && !isHovered && !lightboxOpen && !reducedMotion;
 
   return (
     <div
@@ -125,71 +132,75 @@ export function ProductCarousel({
       aria-roledescription="carousel"
       aria-label={`${productName} image carousel`}
     >
-      {/* Main Slide Frame */}
-      <div
-        className={`relative ${aspectClass} w-full overflow-hidden bg-surface border border-line select-none`}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowLeft') {
-            setIsPlaying(false);
-            goPrev();
-          }
-          if (e.key === 'ArrowRight') {
-            setIsPlaying(false);
-            goNext();
-          }
-        }}
-      >
-        <div
-          className={`flex h-full w-full ${
-            reducedMotion ? '' : 'transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]'
-          }`}
-          style={{ transform: `translateX(-${index * 100}%)` }}
-        >
-          {slides.map((slide, slideIdx) => {
-            // Proper lazy loading: only first slide (when priorityFirst) loads eagerly;
-            // adjacent slide is allowed to prefetch once active, rest strictly lazy.
-            const isEager = priorityFirst && slideIdx === 0;
-            const shouldRender =
-              Math.abs(slideIdx - index) <= 1 ||
-              (index === 0 && slideIdx === count - 1) ||
-              (index === count - 1 && slideIdx === 0) ||
-              slideIdx === 0;
+      {/* Main Slide Frame — Matted Architectural Specimen Box */}
+      <div className="frame-plate pb-2.5 pr-2.5 sm:pb-3 sm:pr-3">
+        <div className="corner-brackets bg-white border border-line p-1.5 sm:p-2 shadow-[0_26px_64px_-32px_rgba(10,10,10,0.28)]">
+          <div
+            className={`group image-sheen relative ${aspectClass} w-full overflow-hidden bg-surface select-none`}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowLeft') {
+                setIsPlaying(false);
+                goPrev();
+              }
+              if (e.key === 'ArrowRight') {
+                setIsPlaying(false);
+                goNext();
+              }
+            }}
+          >
+        <AnimatePresence initial={false} mode="popLayout" custom={direction}>
+          <motion.div
+            key={`${activeSlide.url}-${index}`}
+            custom={direction}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${index + 1} of ${count}`}
+            initial={
+              reducedMotion
+                ? false
+                : { opacity: 0.25, x: direction > 0 ? '4%' : '-4%', scale: 1.03 }
+            }
+            animate={{ opacity: 1, x: '0%', scale: 1 }}
+            exit={
+              reducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, x: direction > 0 ? '-4%' : '4%', scale: 0.99 }
+            }
+            transition={{ duration: 0.58, ease: ARCHITECTURAL_EASE }}
+            className="absolute inset-0 h-full w-full"
+          >
+            <Image
+              src={activeSlide.url}
+              alt={activeSlide.alt || activeSlide.caption || `${productName} view ${index + 1}`}
+              fill
+              priority={priorityFirst && index === 0}
+              loading={priorityFirst && index === 0 ? 'eager' : 'lazy'}
+              decoding={priorityFirst && index === 0 ? 'sync' : 'async'}
+              sizes="(max-width: 1024px) 100vw, 58vw"
+              className={`object-cover ${autoplayActive ? 'animate-ken-burns' : ''}`}
+            />
+          </motion.div>
+        </AnimatePresence>
 
-            return (
-              <div
-                key={`${slide.url}-${slideIdx}`}
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`${slideIdx + 1} of ${count}`}
-                aria-hidden={slideIdx !== index}
-                className="relative h-full w-full shrink-0"
-              >
-                {shouldRender ? (
-                  <Image
-                    src={slide.url}
-                    alt={slide.alt || slide.caption || `${productName} view ${slideIdx + 1}`}
-                    fill
-                    priority={isEager}
-                    loading={isEager ? 'eager' : 'lazy'}
-                    decoding={isEager ? 'sync' : 'async'}
-                    sizes="(max-width: 1024px) 100vw, 58vw"
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="h-full w-full bg-surface animate-pulse" aria-hidden="true" />
-                )}
-              </div>
-            );
-          })}
-        </div>
+        {/* Subtle editorial frame vignette */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/5"
+        />
 
         {/* Top-left Counter & Top-right Zoom/Play Controls */}
-        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-          <span className="inline-flex items-center px-2.5 py-1 bg-black/70 text-white text-[11px] font-medium uppercase tracking-[0.16em] tabular-nums backdrop-blur-sm">
+        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none z-10">
+          <span className="inline-flex items-center gap-2 px-2.5 py-1 bg-black/75 text-white text-[11px] font-medium uppercase tracking-[0.16em] tabular-nums backdrop-blur-md border border-white/10">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                autoplayActive ? 'bg-white animate-pulse' : 'bg-white/40'
+              }`}
+              aria-hidden="true"
+            />
             {String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
           </span>
 
@@ -199,7 +210,7 @@ export function ProductCarousel({
                 type="button"
                 onClick={() => setIsPlaying((p) => !p)}
                 aria-label={isPlaying ? 'Pause carousel autoplay' : 'Play carousel autoplay'}
-                className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center bg-black/65 text-white border border-white/20 hover:bg-white hover:text-ink transition-colors backdrop-blur-sm"
+                className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center bg-black/65 text-white border border-white/20 hover:bg-white hover:text-ink transition-all duration-200 backdrop-blur-md"
               >
                 {isPlaying ? (
                   <Pause className="h-4 w-4" aria-hidden="true" />
@@ -212,7 +223,7 @@ export function ProductCarousel({
               type="button"
               onClick={() => setLightboxOpen(true)}
               aria-label={`Zoom image: ${activeSlide.caption || activeSlide.alt || productName}`}
-              className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center bg-black/65 text-white border border-white/20 hover:bg-white hover:text-ink transition-colors backdrop-blur-sm"
+              className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center bg-black/65 text-white border border-white/20 hover:bg-white hover:text-ink transition-all duration-200 backdrop-blur-md"
             >
               <Expand className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -229,7 +240,7 @@ export function ProductCarousel({
                 goPrev();
               }}
               aria-label="Previous product image"
-              className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center bg-white/90 text-ink border border-line hover:bg-ink hover:text-white hover:border-ink transition-colors"
+              className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-10 inline-flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center bg-white/90 text-ink border border-line hover:bg-ink hover:text-white hover:border-ink transition-all duration-200 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 backdrop-blur-sm"
             >
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -240,7 +251,7 @@ export function ProductCarousel({
                 goNext();
               }}
               aria-label="Next product image"
-              className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center bg-white/90 text-ink border border-line hover:bg-ink hover:text-white hover:border-ink transition-colors"
+              className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-10 inline-flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center bg-white/90 text-ink border border-line hover:bg-ink hover:text-white hover:border-ink transition-all duration-200 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 backdrop-blur-sm"
             >
               <ChevronRight className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -249,23 +260,53 @@ export function ProductCarousel({
 
         {/* Caption Bar */}
         {(activeSlide.caption || activeSlide.category) && (
-          <div className="absolute bottom-0 inset-x-0 px-4 py-3 bg-gradient-to-t from-black/75 via-black/35 to-transparent text-white flex items-end justify-between gap-4 pointer-events-none">
-            <p className="text-xs sm:text-sm font-medium truncate">
-              {activeSlide.caption || activeSlide.alt}
-            </p>
+          <div className="absolute bottom-0 inset-x-0 z-10 px-4 pt-10 pb-4 bg-gradient-to-t from-black/85 via-black/40 to-transparent text-white flex items-end justify-between gap-4 pointer-events-none">
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={`cap-${index}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.3, ease: ARCHITECTURAL_EASE }}
+                className="text-xs sm:text-sm font-medium truncate tracking-[0.01em]"
+              >
+                {activeSlide.caption || activeSlide.alt}
+              </motion.p>
+            </AnimatePresence>
             {activeSlide.category && (
-              <span className="text-[10px] uppercase tracking-[0.16em] text-white/80 shrink-0">
+              <span className="px-2 py-0.5 bg-white/15 backdrop-blur-md border border-white/20 text-[10px] uppercase tracking-[0.18em] text-white/95 shrink-0">
                 {activeSlide.category}
               </span>
             )}
           </div>
         )}
+
+        {/* Autoplay Progress Line */}
+        {count > 1 && !reducedMotion && (
+          <div
+            aria-hidden="true"
+            className="absolute bottom-0 inset-x-0 z-20 h-[2px] bg-white/20"
+          >
+            {autoplayActive && (
+              <motion.div
+                key={`progress-${index}`}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: autoPlayMs / 1000, ease: 'linear' }}
+                style={{ transformOrigin: 'left center' }}
+                className="h-full w-full bg-white"
+              />
+            )}
+          </div>
+        )}
+          </div>
+        </div>
       </div>
 
       {/* Dot Indicators */}
       {count > 1 && (
-        <div className="flex items-center justify-center sm:justify-start">
-          <div className="flex items-center gap-1.5" role="tablist" aria-label="Choose slide">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-1" role="tablist" aria-label="Choose slide">
             {slides.map((slide, dotIdx) => (
               <button
                 key={`dot-${dotIdx}`}
@@ -280,19 +321,23 @@ export function ProductCarousel({
                 className="flex h-8 items-center justify-center px-1"
               >
                 <span
-                  className={`block h-1 transition-all duration-300 ${
-                    dotIdx === index ? 'w-7 bg-ink' : 'w-3 bg-line hover:bg-silver'
+                  className={`block h-[3px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    dotIdx === index ? 'w-8 bg-ink' : 'w-3 bg-line hover:bg-silver'
                   }`}
                 />
               </button>
             ))}
           </div>
+
+          <span className="hidden sm:inline text-[11px] uppercase tracking-[0.18em] text-silver tabular-nums">
+            {isPlaying && !isHovered ? 'Auto' : 'Paused'}
+          </span>
         </div>
       )}
 
-      {/* Lazy-Loaded Thumbnail Strip */}
+      {/* Lazy-Loaded Matted Thumbnail Strip */}
       {showThumbnails && count > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="flex gap-2.5 overflow-x-auto pb-1.5 pt-0.5">
           {slides.map((slide, thumbIdx) => {
             const isActive = thumbIdx === index;
             return (
@@ -305,21 +350,46 @@ export function ProductCarousel({
                 }}
                 aria-label={`Select thumbnail ${thumbIdx + 1}: ${slide.caption || productName}`}
                 aria-current={isActive ? 'true' : undefined}
-                className={`relative h-12 w-16 sm:h-16 sm:w-24 shrink-0 overflow-hidden border transition-all ${
+                className={`group/thumb relative h-14 w-20 sm:h-[68px] sm:w-28 shrink-0 bg-white p-1 transition-all duration-300 ${
                   isActive
-                    ? 'border-ink opacity-100 ring-1 ring-ink'
-                    : 'border-line opacity-65 hover:opacity-100'
+                    ? 'opacity-100 -translate-y-0.5 shadow-[0_10px_20px_-10px_rgba(10,10,10,0.3)]'
+                    : 'opacity-60 hover:opacity-100 hover:-translate-y-0.5'
                 }`}
               >
-                <Image
-                  src={slide.url}
-                  alt={slide.alt || `Thumbnail ${thumbIdx + 1}`}
-                  fill
-                  loading="lazy"
-                  decoding="async"
-                  sizes="96px"
-                  className="object-cover"
-                />
+                <div className="relative h-full w-full overflow-hidden bg-surface">
+                  <Image
+                    src={slide.url}
+                    alt={slide.alt || `Thumbnail ${thumbIdx + 1}`}
+                    fill
+                    loading="lazy"
+                    decoding="async"
+                    sizes="112px"
+                    className="object-cover transition-transform duration-500 group-hover/thumb:scale-105"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`absolute bottom-1 left-1 px-1 py-0.5 text-[9px] font-medium tabular-nums leading-none ${
+                      isActive
+                        ? 'bg-ink text-white'
+                        : 'bg-black/60 text-white/90'
+                    }`}
+                  >
+                    {String(thumbIdx + 1).padStart(2, '0')}
+                  </span>
+                </div>
+                {isActive ? (
+                  <motion.span
+                    layoutId={`thumb-ring-${productName}`}
+                    transition={{ duration: 0.35, ease: ARCHITECTURAL_EASE }}
+                    className="pointer-events-none absolute inset-0 border-2 border-ink"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <span
+                    className="pointer-events-none absolute inset-0 border border-line"
+                    aria-hidden="true"
+                  />
+                )}
               </button>
             );
           })}
@@ -327,70 +397,85 @@ export function ProductCarousel({
       )}
 
       {/* Fullscreen Lightbox */}
-      {lightboxOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Full screen product image viewer"
-          className="fixed inset-0 z-50 flex flex-col bg-black/95 text-white"
-        >
-          <div className="flex items-center justify-between px-4 sm:px-6 h-16 border-b border-white/15">
-            <span className="text-xs uppercase tracking-[0.18em] text-silver tabular-nums">
-              {String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
-            </span>
-            <button
-              type="button"
-              onClick={() => setLightboxOpen(false)}
-              aria-label="Close fullscreen viewer"
-              className="inline-flex h-12 w-12 items-center justify-center text-white hover:bg-white/10"
-            >
-              <X className="h-6 w-6" />
-            </button>
-          </div>
-
-          <div className="relative flex-1 min-h-0 flex items-center justify-center p-4 sm:p-8">
-            <div className="relative h-full w-full max-w-6xl">
-              <Image
-                src={activeSlide.url}
-                alt={activeSlide.alt || activeSlide.caption || productName}
-                fill
-                sizes="100vw"
-                className="object-contain"
-                priority
-              />
+      <AnimatePresence>
+        {lightboxOpen && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Full screen product image viewer"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.28, ease: ARCHITECTURAL_EASE }}
+            className="fixed inset-0 z-50 flex flex-col bg-black/95 backdrop-blur-md text-white"
+          >
+            <div className="flex items-center justify-between px-4 sm:px-6 h-16 border-b border-white/15">
+              <span className="text-xs uppercase tracking-[0.18em] text-silver tabular-nums">
+                {String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+              </span>
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(false)}
+                aria-label="Close fullscreen viewer"
+                className="inline-flex h-12 w-12 items-center justify-center text-white hover:bg-white/10 transition-colors"
+              >
+                <X className="h-6 w-6" />
+              </button>
             </div>
 
-            {count > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={goPrev}
-                  aria-label="Previous image"
-                  className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 inline-flex h-12 w-12 items-center justify-center bg-black/65 border border-white/25 text-white hover:bg-white hover:text-ink transition-colors"
+            <div className="relative flex-1 min-h-0 flex items-center justify-center p-4 sm:p-8">
+              <AnimatePresence mode="wait" custom={direction}>
+                <motion.div
+                  key={`lb-${index}`}
+                  initial={{ opacity: 0, scale: 0.96, x: direction > 0 ? 24 : -24 }}
+                  animate={{ opacity: 1, scale: 1, x: 0 }}
+                  exit={{ opacity: 0, scale: 0.97, x: direction > 0 ? -24 : 24 }}
+                  transition={{ duration: 0.34, ease: ARCHITECTURAL_EASE }}
+                  className="relative h-full w-full max-w-6xl"
                 >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={goNext}
-                  aria-label="Next image"
-                  className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 inline-flex h-12 w-12 items-center justify-center bg-black/65 border border-white/25 text-white hover:bg-white hover:text-ink transition-colors"
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-              </>
+                  <Image
+                    src={activeSlide.url}
+                    alt={activeSlide.alt || activeSlide.caption || productName}
+                    fill
+                    sizes="100vw"
+                    className="object-contain"
+                    priority
+                  />
+                </motion.div>
+              </AnimatePresence>
+
+              {count > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={goPrev}
+                    aria-label="Previous image"
+                    className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 inline-flex h-12 w-12 items-center justify-center bg-black/65 border border-white/25 text-white hover:bg-white hover:text-ink transition-colors"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={goNext}
+                    aria-label="Next image"
+                    className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 inline-flex h-12 w-12 items-center justify-center bg-black/65 border border-white/25 text-white hover:bg-white hover:text-ink transition-colors"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            {(activeSlide.caption || activeSlide.alt) && (
+              <div className="px-4 sm:px-6 py-4 border-t border-white/15 text-center">
+                <p className="text-sm text-white/90">
+                  {activeSlide.caption || activeSlide.alt}
+                </p>
+              </div>
             )}
-          </div>
-
-          {(activeSlide.caption || activeSlide.alt) && (
-            <div className="px-4 sm:px-6 py-4 border-t border-white/15 text-center">
-              <p className="text-sm text-white/90">
-                {activeSlide.caption || activeSlide.alt}
-              </p>
-            </div>
-          )}
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
